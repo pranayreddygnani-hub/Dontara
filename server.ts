@@ -1,0 +1,346 @@
+import 'dotenv/config';
+import crypto from 'crypto';
+import fs from 'fs';
+import path from 'path';
+import express, { type Request, type Response } from 'express';
+import { GoogleGenAI } from '@google/genai';
+import {
+  PUBLIC_AUDIO_DIR,
+  buildSpokenTeluguScript,
+  computeSpokenScriptHash,
+  ensurePublicAudioDir,
+  getExistingStaticAudio,
+  saveStaticAudioFile,
+} from './server/narrationUtils.ts';
+
+const PORT = Number(process.env.PORT || 3000);
+const isProduction = process.env.NODE_ENV === 'production';
+
+let cachedAudioAi: GoogleGenAI | null = null;
+function getAudioAi(): GoogleGenAI {
+  if (!cachedAudioAi) {
+    cachedAudioAi = new GoogleGenAI({
+      apiKey: process.env.GEMINI_API_KEY,
+      apiVersion: 'v1beta',
+      httpOptions: {
+        headers: {
+          'User-Agent': 'aistudio-build',
+        },
+      },
+    });
+  }
+  return cachedAudioAi;
+}
+
+interface NarrateRequestBody {
+  cardId?: string;
+  lessonName?: string;
+  dynasty?: string;
+  era?: string;
+  cardIndex?: number;
+  totalCards?: number;
+  heading?: string;
+  body?: string;
+  caption?: string;
+  hasMap?: boolean;
+}
+
+interface NarrationResult {
+  spokenScript: string;
+  audioUrl?: string;
+  audioBase64?: string;
+  mimeType: string;
+}
+
+const MAX_CACHE_ENTRIES = 120;
+const narrationCache = new Map<string, NarrationResult>();
+const inFlightRequests = new Map<string, Promise<NarrationResult>>();
+
+ensurePublicAudioDir();
+
+function cacheSet(key: string, value: NarrationResult) {
+  if (narrationCache.has(key)) {
+    narrationCache.delete(key);
+  }
+  narrationCache.set(key, value);
+  if (narrationCache.size > MAX_CACHE_ENTRIES) {
+    const oldestKey = narrationCache.keys().next().value;
+    if (oldestKey) {
+      narrationCache.delete(oldestKey);
+    }
+  }
+}
+
+async function withRetry<T>(fn: () => Promise<T>, maxAttempts = 2): Promise<T> {
+  let lastError: unknown;
+  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+    try {
+      return await fn();
+    } catch (err) {
+      lastError = err;
+      const msg = err instanceof Error ? err.message : String(err);
+      const isTransient =
+        !msg.includes('429') &&
+        !msg.includes('RESOURCE_EXHAUSTED') &&
+        !msg.includes('too_many_requests') &&
+        (msg.includes('503') ||
+          msg.includes('500') ||
+          msg.includes('ECONNRESET') ||
+          msg.includes('fetch failed'));
+      if (!isTransient || attempt === maxAttempts) {
+        throw err;
+      }
+      await new Promise((resolve) => setTimeout(resolve, 600 * attempt));
+    }
+  }
+  throw lastError;
+}
+
+async function compressWavToMp3(wavBuffer: Buffer): Promise<Buffer | null> {
+  const { execFile } = await import('child_process');
+  const { promisify } = await import('util');
+  const os = await import('os');
+  const execFileAsync = promisify(execFile);
+  const stamp = `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+  const wavPath = path.join(os.tmpdir(), `narrate-${stamp}.wav`);
+  const mp3Path = path.join(os.tmpdir(), `narrate-${stamp}.mp3`);
+  try {
+    await fs.promises.writeFile(wavPath, wavBuffer);
+    await execFileAsync('ffmpeg', [
+      '-y',
+      '-i',
+      wavPath,
+      '-vn',
+      '-ar',
+      '22050',
+      '-ac',
+      '1',
+      '-b:a',
+      '24k',
+      mp3Path,
+    ]);
+    return await fs.promises.readFile(mp3Path);
+  } catch {
+    return null;
+  } finally {
+    await fs.promises.unlink(wavPath).catch(() => {});
+    await fs.promises.unlink(mp3Path).catch(() => {});
+  }
+}
+
+async function generateSpokenNarration(input: NarrateRequestBody): Promise<NarrationResult> {
+  if (!process.env.GEMINI_API_KEY) {
+    throw new Error('GEMINI_API_KEY is not configured on the server.');
+  }
+
+  const spokenScript = buildSpokenTeluguScript(input);
+
+  const audioAi = getAudioAi();
+
+  const ttsInteraction = await withRetry(() =>
+    audioAi.interactions.create(
+      {
+        model: 'gemini-3.8-flash-lite-tts',
+        input: [
+          {
+            type: 'text',
+            text: spokenScript,
+            annotations: [
+              {
+                type: 'speech_metadata',
+                style:
+                  'Warm, expressive, clear Telugu historical storyteller. Speak with natural conversational cadence, gentle pauses between ideas, and clear pronunciation so anyone listening understands the full story effortlessly without reading.',
+              },
+            ],
+          },
+        ],
+        response_format: { type: 'audio' },
+        generation_config: {
+          speech_config: [
+            {
+              language: 'te-IN',
+              voice: 'Kore',
+            },
+          ],
+        },
+        store: false,
+      },
+      { maxRetries: 0 }
+    )
+  );
+
+  const audio = ttsInteraction.output_audio;
+  if (!audio?.data) {
+    throw new Error('Audio narration could not be generated for this card.');
+  }
+
+  const mimeType = audio.mime_type || 'audio/wav';
+
+  // Permanently cache the generated audio into public/audio/<cardId>.mp3 (or .wav) + manifest.json
+  // so no future listener ever needs to call the API for this card again.
+  if (input.cardId) {
+    const wavBuffer = Buffer.from(audio.data, 'base64');
+    const mp3Buffer = await compressWavToMp3(wavBuffer);
+    const scriptHash = computeSpokenScriptHash(spokenScript);
+    const savedUrl = mp3Buffer
+      ? saveStaticAudioFile(input.cardId, mp3Buffer, 'mp3', scriptHash)
+      : saveStaticAudioFile(input.cardId, wavBuffer, 'wav', scriptHash);
+    if (savedUrl) {
+      return {
+        spokenScript,
+        audioUrl: savedUrl,
+        mimeType: mp3Buffer ? 'audio/mpeg' : 'audio/wav',
+      };
+    }
+  }
+
+  return {
+    spokenScript,
+    audioBase64: audio.data,
+    mimeType,
+  };
+}
+
+async function startServer() {
+  const app = express();
+  app.use(express.json({ limit: '256kb' }));
+
+  // Serve permanent static audio files directly with zero API overhead
+  app.use(
+    '/audio',
+    express.static(PUBLIC_AUDIO_DIR, {
+      setHeaders: (res, filePath) => {
+        if (filePath.endsWith('manifest.json')) {
+          res.setHeader('Cache-Control', 'no-cache');
+        } else {
+          res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+        }
+      },
+    })
+  );
+
+  app.post('/api/narrate', async (req: Request, res: Response) => {
+    try {
+      const payload = (req.body ?? {}) as NarrateRequestBody;
+      const heading = typeof payload.heading === 'string' ? payload.heading.trim() : '';
+      const body = typeof payload.body === 'string' ? payload.body.trim() : '';
+      const cardId = typeof payload.cardId === 'string' ? payload.cardId.trim() : '';
+
+      if (!heading || !body) {
+        res.status(400).json({ error: 'heading and body are required.' });
+        return;
+      }
+
+      // 1. Always check permanent static audio file first (0 API calls!)
+      if (cardId) {
+        const staticAudio = getExistingStaticAudio(cardId);
+        if (staticAudio) {
+          res.json({
+            spokenScript: buildSpokenTeluguScript(payload),
+            audioUrl: staticAudio.publicUrl,
+            mimeType: staticAudio.mimeType,
+          });
+          return;
+        }
+      }
+
+      const cacheKey = crypto
+        .createHash('sha256')
+        .update(
+          JSON.stringify({
+            v: 2,
+            cardId,
+            lessonName: payload.lessonName ?? '',
+            cardIndex: payload.cardIndex ?? 0,
+            heading,
+            body,
+          })
+        )
+        .digest('hex');
+
+      const cached = narrationCache.get(cacheKey);
+      if (cached) {
+        res.json(cached);
+        return;
+      }
+
+      let pending = inFlightRequests.get(cacheKey);
+      if (!pending) {
+        pending = generateSpokenNarration(payload)
+          .then((result) => {
+            cacheSet(cacheKey, result);
+            return result;
+          })
+          .finally(() => {
+            inFlightRequests.delete(cacheKey);
+          });
+        inFlightRequests.set(cacheKey, pending);
+      }
+
+      const result = await pending;
+      res.json(result);
+    } catch (err) {
+      const rawMessage =
+        err instanceof Error ? err.message : 'Failed to generate audio explanation.';
+      const isRateLimit =
+        rawMessage.includes('429') ||
+        rawMessage.includes('RESOURCE_EXHAUSTED') ||
+        rawMessage.includes('too_many_requests');
+      const isAuthError =
+        rawMessage.includes('API_KEY_INVALID') || rawMessage.includes('PERMISSION_DENIED');
+
+      if (isRateLimit) {
+        console.warn('Narration quota limit reached (429).');
+        res.status(429).json({
+          error:
+            'ఈరోజు ఆడియో తయారీ పరిమితి ముగిసింది. ఇప్పటికే సేవ్ చేసిన ఆడియోలు ఎప్పుడైనా పనిచేస్తాయి; కొత్తవి తయారు చేయడానికి Settings > Secrets లో బిల్లింగ్ కీ ఎంచుకోండి లేదా రేపు మళ్ళీ ప్రయత్నించండి.',
+        });
+        return;
+      }
+
+      console.error('Narration API error:', rawMessage);
+      res.status(isAuthError ? 403 : 500).json({
+        error: isAuthError
+          ? 'API కీని Settings > Secrets లో తనిఖీ చేయండి.'
+          : 'ఆడియో వివరణ సిద్ధం చేయడంలో సమస్య వచ్చింది. దయచేసి మళ్ళీ ప్రయత్నించండి.',
+      });
+    }
+  });
+
+  const distDir = path.resolve(process.cwd(), 'dist');
+  const mountProductionStatic = () => {
+    app.use(express.static(distDir));
+    app.get('*', (_req: Request, res: Response) => {
+      const indexFile = path.join(distDir, 'index.html');
+      if (fs.existsSync(indexFile)) {
+        res.sendFile(indexFile);
+      } else {
+        res.status(404).send('Build output not found.');
+      }
+    });
+  };
+
+  if (!isProduction) {
+    try {
+      const { createServer: createViteServer } = await import('vite');
+      const vite = await createViteServer({
+        server: { middlewareMode: true, hmr: false },
+        appType: 'spa',
+      });
+      app.use(vite.middlewares);
+    } catch {
+      mountProductionStatic();
+    }
+  } else {
+    mountProductionStatic();
+  }
+
+  app.listen(PORT, '0.0.0.0', () => {
+    console.log(`Server listening on http://0.0.0.0:${PORT}`);
+  });
+}
+
+startServer().catch((err) => {
+  console.error('Failed to start server:', err);
+  process.exit(1);
+});

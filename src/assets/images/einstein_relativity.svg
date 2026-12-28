@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="Albert Einstein Spacetime and Relativity">
+  <defs>
+    <linearGradient id="bgEin" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0B1026"/>
+      <stop offset="55%" stop-color="#1E1B4B"/>
+      <stop offset="100%" stop-color="#312E81"/>
+    </linearGradient>
+    <radialGradient id="sunGlow" cx="68%" cy="38%" r="42%">
+      <stop offset="0%" stop-color="#FDE68A" stop-opacity="0.95"/>
+      <stop offset="35%" stop-color="#F59E0B" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#1E1B4B" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="deskWarm" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#451A03"/>
+      <stop offset="100%" stop-color="#1C0F0A"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#bgEin)"/>
+  <circle cx="545" cy="228" r="240" fill="url(#sunGlow)"/>
+  <!-- Starfield -->
+  <g fill="#FFFBEB" opacity="0.85">
+    <circle cx="72" cy="64" r="2.2"/><circle cx="154" cy="96" r="1.6"/><circle cx="242" cy="48" r="2.4"/>
+    <circle cx="348" cy="82" r="1.5"/><circle cx="430" cy="54" r="2"/><circle cx="675" cy="72" r="2.3"/>
+    <circle cx="732" cy="144" r="1.8"/><circle cx="690" cy="290" r="1.6"/><circle cx="110" cy="186" r="1.4"/>
+    <circle cx="618" cy="112" r="2"/><circle cx="755" cy="86" r="1.5"/>
+  </g>
+  <!-- Curved Spacetime Grid -->
+  <g fill="none" stroke="#F59E0B" stroke-opacity="0.38" stroke-width="1.8">
+    <path d="M 310 185 Q 545 275 785 185"/>
+    <path d="M 310 245 Q 545 360 785 245"/>
+    <path d="M 310 305 Q 545 430 785 305"/>
+    <path d="M 310 365 Q 545 480 785 365"/>
+    <path d="M 380 120 Q 430 285 380 450"/>
+    <path d="M 465 110 Q 505 295 465 470"/>
+    <path d="M 545 105 Q 545 310 545 480"/>
+    <path d="M 625 110 Q 585 295 625 470"/>
+    <path d="M 710 120 Q 660 285 710 450"/>
+  </g>
+  <!-- Gravity Well Sphere & Bent Starlight -->
+  <circle cx="545" cy="228" r="52" fill="#F59E0B" stroke="#FEF3C7" stroke-width="3"/>
+  <circle cx="530" cy="212" r="18" fill="#FEF3C7" opacity="0.55"/>
+  <ellipse cx="545" cy="228" rx="124" ry="34" fill="none" stroke="#FDE68A" stroke-width="2.5" transform="rotate(-16 545 228)"/>
+  <circle cx="658" cy="196" r="9" fill="#38BDF8" stroke="#FFFBEB" stroke-width="2"/>
+  <!-- Chalkboard Frame on Left -->
+  <rect x="44" y="108" width="290" height="238" rx="12" fill="#0F172A" stroke="#B45309" stroke-width="8"/>
+  <rect x="56" y="120" width="266" height="214" rx="6" fill="#132030" stroke="#F59E0B" stroke-opacity="0.35" stroke-width="1.5"/>
+  <!-- Iconic Equations & Light Cone Sketch -->
+  <text x="189" y="198" text-anchor="middle" font-family="Georgia, serif" font-size="52" font-weight="bold" fill="#FFFBEB" letter-spacing="2">E = mc²</text>
+  <line x1="92" y1="226" x2="286" y2="226" stroke="#FDE68A" stroke-opacity="0.45" stroke-width="2"/>
+  <text x="189" y="268" text-anchor="middle" font-family="Georgia, serif" font-size="22" font-style="italic" fill="#FDE68A">Gμν = 8πG/c⁴ · Tμν</text>
+  <path d="M 110 310 Q 189 278 268 310" fill="none" stroke="#38BDF8" stroke-width="2.5"/>
+  <circle cx="189" cy="294" r="4.5" fill="#F59E0B"/>
+  <!-- Foreground Study Desk & Brass Compass / Notebook -->
+  <rect x="0" y="455" width="800" height="145" fill="url(#deskWarm)"/>
+  <line x1="0" y1="455" x2="800" y2="455" stroke="#D97706" stroke-width="3" opacity="0.65"/>
+  <!-- Open Manuscript -->
+  <path d="M 120 475 L 285 462 L 295 552 L 108 562 Z" fill="#FFFBEB" stroke="#92400E" stroke-width="3"/>
+  <path d="M 285 462 L 450 475 L 462 562 L 295 552 Z" fill="#FEF3C7" stroke="#92400E" stroke-width="3"/>
+  <line x1="145" y1="494" x2="262" y2="486" stroke="#1E1B4B" stroke-width="3" opacity="0.6"/>
+  <line x1="145" y1="514" x2="258" y2="506" stroke="#1E1B4B" stroke-width="3" opacity="0.5"/>
+  <line x1="318" y1="486" x2="425" y2="494" stroke="#1E1B4B" stroke-width="3" opacity="0.6"/>
+  <line x1="318" y1="506" x2="418" y2="514" stroke="#1E1B4B" stroke-width="3" opacity="0.5"/>
+  <!-- Pocket Compass -->
+  <circle cx="592" cy="512" r="40" fill="#D97706" stroke="#FEF3C7" stroke-width="3"/>
+  <circle cx="592" cy="512" r="30" fill="#1E1B4B"/>
+  <polygon points="592,487 598,512 592,537 586,512" fill="#F59E0B"/>
+  <polygon points="592,487 598,512 586,512" fill="#FFFBEB"/>
+</svg>

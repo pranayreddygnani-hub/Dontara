@@ -1,0 +1,122 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Global Hardened Primitives ---
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedBootstrappedAdmin() {
+      return isSignedIn()
+        && request.auth.token.email == 'pranayreddygnani@gmail.com'
+        && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isVerifiedBootstrappedAdmin()
+        || (
+          isSignedIn()
+          && request.auth.token.email_verified == true
+          && exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+        );
+    }
+
+    // --- Validation Blueprints (synchronized verbatim with firebase-blueprint.json) ---
+    function isValidAnalyticsEvent(data) {
+      return data.keys().hasAll([
+          'type',
+          'visitorId',
+          'day',
+          'source',
+          'platform',
+          'mode',
+          'lessonId',
+          'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'type',
+          'visitorId',
+          'day',
+          'source',
+          'platform',
+          'mode',
+          'lessonId',
+          'createdAt'
+        ])
+        && data.type is string
+        && data.type.size() <= 32
+        && data.type in [
+          'visit',
+          'install_click',
+          'install_accepted',
+          'install_guide_open',
+          'story_open',
+          'episode_complete'
+        ]
+        && data.visitorId is string
+        && data.visitorId.size() >= 8
+        && data.visitorId.size() <= 64
+        && data.visitorId.matches('^[a-zA-Z0-9_\\-]{8,64}$')
+        && data.day is string
+        && data.day.size() == 10
+        && data.day.matches('^20[0-9]{2}-[0-9]{2}-[0-9]{2}$')
+        && data.source is string
+        && data.source.size() <= 20
+        && data.source in ['instagram', 'whatsapp', 'youtube', 'google', 'direct', 'other']
+        && data.platform is string
+        && data.platform.size() <= 16
+        && data.platform in ['android', 'ios', 'desktop', 'other']
+        && data.mode is string
+        && data.mode.size() <= 24
+        && data.mode in ['standalone', 'browser', 'in_app_browser']
+        && data.lessonId is string
+        && data.lessonId.size() <= 80
+        && data.lessonId.matches('^[a-zA-Z0-9_\\-]*$')
+        && data.createdAt == request.time;
+    }
+
+    function isValidAdminUser(data) {
+      return data.keys().hasAll(['role', 'createdAt'])
+        && data.keys().hasOnly(['role', 'createdAt'])
+        && data.role is string
+        && data.role.size() <= 16
+        && data.role == 'admin'
+        && data.createdAt == request.time;
+    }
+
+    // --- Collection: analytics_events ---
+    // Public visitors may ONLY append strictly validated, anonymous telemetry events.
+    // Only verified admins can read, list, or delete events. Events are strictly immutable.
+    match /analytics_events/{eventId} {
+      allow get: if isAdmin() && isValidId(eventId);
+      allow list: if isAdmin();
+      allow create: if isValidId(eventId) && isValidAnalyticsEvent(incoming());
+      allow update: if false;
+      allow delete: if isAdmin() && isValidId(eventId);
+    }
+
+    // --- Collection: admins ---
+    // Only verified bootstrapped owner can manage admin records.
+    match /admins/{adminId} {
+      allow get: if isAdmin() && isValidId(adminId);
+      allow list: if isVerifiedBootstrappedAdmin();
+      allow create: if isVerifiedBootstrappedAdmin() && isValidId(adminId) && isValidAdminUser(incoming());
+      allow update: if false;
+      allow delete: if isVerifiedBootstrappedAdmin() && isValidId(adminId);
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "విజయగాథ - తెలుగు చరిత్ర కథలు",
+  "description": "దక్షిణ భారత వీర రాజుల చరిత్రను గ్రాఫిక్ నవల కథల రూపంలో నేర్చుకునే తెలుగు మైక్రో-లెర్నింగ్ యాప్.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

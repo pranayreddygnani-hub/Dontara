@@ -1,0 +1,117 @@
+{
+  "entities": {
+    "AnalyticsEvent": {
+      "title": "AnalyticsEvent",
+      "description": "An immutable, anonymous analytics event recording a site visit, install action, or story engagement.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": [
+            "visit",
+            "install_click",
+            "install_accepted",
+            "install_guide_open",
+            "story_open",
+            "episode_complete"
+          ],
+          "description": "Category of analytics event."
+        },
+        "visitorId": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_-]{8,64}$",
+          "description": "Anonymous device identifier stored in localStorage for unique visitor counts."
+        },
+        "day": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^20[0-9]{2}-[0-9]{2}-[0-9]{2}$",
+          "description": "Calendar day string (YYYY-MM-DD) for daily aggregation."
+        },
+        "source": {
+          "type": "string",
+          "enum": [
+            "instagram",
+            "whatsapp",
+            "youtube",
+            "google",
+            "direct",
+            "other"
+          ],
+          "description": "Traffic referrer bucket."
+        },
+        "platform": {
+          "type": "string",
+          "enum": [
+            "android",
+            "ios",
+            "desktop",
+            "other"
+          ],
+          "description": "Device OS category."
+        },
+        "mode": {
+          "type": "string",
+          "enum": [
+            "standalone",
+            "browser",
+            "in_app_browser"
+          ],
+          "description": "Launch context indicating installed PWA, mobile/desktop browser, or social in-app WebView."
+        },
+        "lessonId": {
+          "type": "string",
+          "maxLength": 80,
+          "pattern": "^[a-zA-Z0-9_-]*$",
+          "description": "Optional story lesson slug for story_open or episode_complete events; empty string otherwise."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server-generated timestamp strictly enforced to equal request.time."
+        }
+      },
+      "required": [
+        "type",
+        "visitorId",
+        "day",
+        "source",
+        "platform",
+        "mode",
+        "lessonId",
+        "createdAt"
+      ]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized dashboard administrator record keyed by Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "role": {
+          "type": "string",
+          "enum": ["admin"],
+          "description": "Administrator role."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when admin entry was created."
+        }
+      },
+      "required": ["role", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/analytics_events/{eventId}": {
+      "schema": { "$ref": "#/entities/AnalyticsEvent" },
+      "description": "Append-only anonymous visit, install, and story engagement events readable only by verified admins."
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Trusted administrator registry for owner-only dashboard access."
+    }
+  }
+}

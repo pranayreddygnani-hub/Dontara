@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="Martin Luther King Jr. Civil Rights March">
+  <defs>
+    <linearGradient id="skyMlk" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1E1B4B"/>
+      <stop offset="48%" stop-color="#7C2D12"/>
+      <stop offset="78%" stop-color="#D97706"/>
+      <stop offset="100%" stop-color="#FDE68A"/>
+    </linearGradient>
+    <linearGradient id="poolWater" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#F59E0B" stop-opacity="0.85"/>
+      <stop offset="100%" stop-color="#1E1B4B"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#skyMlk)"/>
+  <!-- Radiant Rising Sun of Justice -->
+  <circle cx="400" cy="242" r="88" fill="#FFFBEB" opacity="0.92"/>
+  <circle cx="400" cy="242" r="142" fill="#FDE68A" opacity="0.22"/>
+  <!-- Monument Obelisk Silhouette -->
+  <polygon points="400,66 413,92 418,290 382,290 387,92" fill="#FFFBEB" stroke="#1E1B4B" stroke-width="2.5"/>
+  <!-- Distant Marble Colonnade -->
+  <rect x="210" y="256" width="380" height="36" fill="#1E1B4B" opacity="0.88"/>
+  <g fill="#FDE68A" opacity="0.75">
+    <rect x="228" y="262" width="10" height="26"/><rect x="258" y="262" width="10" height="26"/>
+    <rect x="288" y="262" width="10" height="26"/><rect x="318" y="262" width="10" height="26"/>
+    <rect x="472" y="262" width="10" height="26"/><rect x="502" y="262" width="10" height="26"/>
+    <rect x="532" y="262" width="10" height="26"/><rect x="562" y="262" width="10" height="26"/>
+  </g>
+  <!-- Reflecting Pool -->
+  <polygon points="325,292 475,292 610,510 190,510" fill="url(#poolWater)"/>
+  <line x1="350" y1="322" x2="450" y2="322" stroke="#FFFBEB" stroke-width="2" opacity="0.55"/>
+  <line x1="320" y1="365" x2="480" y2="365" stroke="#FFFBEB" stroke-width="2.5" opacity="0.45"/>
+  <line x1="285" y1="422" x2="515" y2="422" stroke="#FDE68A" stroke-width="2.5" opacity="0.4"/>
+  <!-- Park Trees Flanking -->
+  <path d="M 0 292 L 325 292 L 190 510 L 0 510 Z" fill="#121033"/>
+  <path d="M 800 292 L 475 292 L 610 510 L 800 510 Z" fill="#121033"/>
+  <!-- Peaceful Gathering Crowd Silhouettes Along Both Sides -->
+  <g fill="#0F172A">
+    <path d="M 0 430 Q 110 385 245 435 L 220 600 L 0 600 Z"/>
+    <path d="M 800 430 Q 690 385 555 435 L 580 600 L 800 600 Z"/>
+    <rect x="0" y="505" width="800" height="95" fill="#0B1026"/>
+  </g>
+  <!-- Crowd Heads & Peaceful Uplifted Hands -->
+  <g fill="#1E1B4B" stroke="#F59E0B" stroke-opacity="0.55" stroke-width="1.5">
+    <circle cx="84" cy="442" r="14"/><circle cx="132" cy="436" r="15"/><circle cx="182" cy="448" r="14"/>
+    <circle cx="618" cy="448" r="14"/><circle cx="668" cy="436" r="15"/><circle cx="716" cy="442" r="14"/>
+  </g>
+  <!-- Central Speaker Podium & Orator Silhouette -->
+  <rect x="358" y="458" width="84" height="142" rx="6" fill="#1E1B4B" stroke="#F59E0B" stroke-width="3"/>
+  <rect x="346" y="446" width="108" height="16" rx="4" fill="#F59E0B"/>
+  <!-- Microphones -->
+  <line x1="382" y1="416" x2="388" y2="446" stroke="#FFFBEB" stroke-width="3"/>
+  <line x1="418" y1="416" x2="412" y2="446" stroke="#FFFBEB" stroke-width="3"/>
+  <circle cx="381" cy="414" r="5" fill="#FDE68A"/>
+  <circle cx="419" cy="414" r="5" fill="#FDE68A"/>
+  <!-- Dignified Speaker Silhouette -->
+  <circle cx="400" cy="348" r="24" fill="#0F172A" stroke="#FDE68A" stroke-width="2"/>
+  <path d="M 360 446 Q 364 382 400 378 Q 436 382 440 446 Z" fill="#0F172A" stroke="#F59E0B" stroke-width="2"/>
+  <!-- Golden Dove of Peace -->
+  <path d="M 400 185 Q 374 166 346 178 Q 376 196 400 198 Q 424 196 454 178 Q 426 166 400 185 Z" fill="#FFFBEB"/>
+</svg>

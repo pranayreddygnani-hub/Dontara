@@ -1,0 +1,135 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --royal-indigo: #1E1B4B;
+    --royal-indigo-deep: #121033;
+    --antique-gold: #F59E0B;
+    --warm-parchment: #FFFBEB;
+    --story-body-size: 15px;
+  }
+
+  body {
+    font-family: "Noto Serif Telugu", system-ui, -apple-system, sans-serif;
+    background-color: #0F172A;
+    color: #FFFBEB;
+    -webkit-tap-highlight-color: transparent;
+    text-rendering: optimizeLegibility;
+  }
+}
+
+.font-brand-te {
+  font-family: "Sree Krushnadevaraya", "Noto Serif Telugu", serif;
+  font-weight: 400;
+  font-size: 1.7rem;
+  line-height: 1;
+  letter-spacing: 0.01em;
+}
+
+.font-display-te {
+  font-family: "Noto Serif Telugu", serif;
+  letter-spacing: -0.005em;
+}
+
+.font-story-body {
+  font-family: "Noto Serif Telugu", serif;
+  font-weight: 400;
+}
+
+.font-serif-num {
+  font-family: "Cinzel", "Noto Serif Telugu", serif;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Match Latin (Tenglish) optical size & editorial fonts to Telugu */
+html[data-script="tenglish"] {
+  --text-xs: 0.71875rem;     /* 11.5px */
+  --text-sm: 0.8125rem;      /* 13px */
+  --text-base: 0.875rem;     /* 14px */
+  --text-lg: 0.96875rem;     /* 15.5px */
+  --text-xl: 1.0625rem;      /* 17px */
+  --text-2xl: 1.25rem;       /* 20px */
+  --text-3xl: 1.4375rem;     /* 23px */
+  --story-body-size: 13.5px;
+}
+
+html[data-script="tenglish"] body {
+  font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+}
+
+html[data-script="tenglish"] .font-brand-te {
+  font-family: "Playfair Display", Georgia, serif;
+  font-weight: 700;
+  font-size: 1.4rem;
+  line-height: 1;
+  letter-spacing: 0.015em;
+}
+
+html[data-script="tenglish"] .font-display-te {
+  font-family: "Playfair Display", Georgia, Cambria, serif;
+  letter-spacing: -0.01em;
+}
+
+html[data-script="tenglish"] .font-story-body {
+  font-family: "Lora", Georgia, Cambria, serif;
+  font-weight: 400;
+}
+
+/* Holographic collectible card sheen */
+@keyframes holoDrift {
+  0%, 100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+}
+
+.holo-foil {
+  background-image: linear-gradient(
+    115deg,
+    transparent 20%,
+    rgba(245, 158, 11, 0.24) 38%,
+    rgba(255, 251, 235, 0.42) 45%,
+    rgba(99, 102, 241, 0.26) 54%,
+    rgba(245, 158, 11, 0.18) 65%,
+    transparent 80%
+  );
+  background-size: 220% 220%;
+  animation: holoDrift 5s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .holo-foil {
+    animation: none;
+  }
+}
+
+/* Subtle parchment paper texture */
+.parchment-surface {
+  background-color: #FFFBEB;
+  background-image: radial-gradient(rgba(217, 119, 6, 0.06) 1px, transparent 0);
+  background-size: 16px 16px;
+}
+
+/* Custom thin scrollbar inside mobile shell */
+.mobile-scroll::-webkit-scrollbar {
+  width: 4px;
+}
+.mobile-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.mobile-scroll::-webkit-scrollbar-thumb {
+  background: rgba(245, 158, 11, 0.25);
+  border-radius: 9999px;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
