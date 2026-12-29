@@ -171,6 +171,10 @@ export default defineConfig(() => {
           if (fs.existsSync(distAistudioAssets)) {
             fs.rmSync(distAistudioAssets, {recursive: true, force: true});
           }
+          const distPromo = path.resolve(distDir, 'promo');
+          if (fs.existsSync(distPromo)) {
+            fs.rmSync(distPromo, {recursive: true, force: true});
+          }
         },
       },
     ],

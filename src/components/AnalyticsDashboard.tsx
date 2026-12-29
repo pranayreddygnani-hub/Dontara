@@ -7,6 +7,7 @@ import {
   Check,
   Copy,
   Download,
+  Film,
   Lock,
   LogOut,
   RefreshCw,
@@ -25,6 +26,18 @@ import {
 import { ALL_CHARITRA_LESSONS } from '../charitra/sections';
 
 const OWNER_EMAIL = 'pranayreddygnani@gmail.com';
+const PROMO_REEL_URL = '/promo/dontara-instagram-reel.mp4';
+const INSTAGRAM_REEL_CAPTION = `మన తెలుగు చరిత్ర, భాష, పురాణాలు — పుస్తకాలు చదవకుండానే 5 నిమిషాల్లో కథల్లా వినండి! 🎧✨
+
+శాతవాహనులు, కాకతీయులు, విజయనగరం నుంచి తెలుగు నుడి పుట్టుక & ప్రపంచ విజ్ఞానం వరకు — 67 తెలుగు ఆడియో ఎపిసోడ్లు.
+
+✅ తెలుగు & Tenglish లో చదువుకోవచ్చు
+✅ ఫోన్ లాక్ చేసినా ఆడియో వినొచ్చు
+✅ 100% ఉచితం · 1-Tap లో యాప్ ఇన్‌స్టాల్ చేసుకోండి
+
+👉 బయోలోని dontara.in లింక్ క్లిక్ చేసి ఇప్పుడే వినండి!
+
+#Dontara #దొంతర #TeluguHistory #TeluguPodcast #TeluguStories #TeluguAudio #Kakatiya #Vijayanagara #TeluguNudi #AndhraPradesh #Telangana`;
 
 type TimeRange = 'today' | '7d' | 'all';
 
@@ -73,6 +86,62 @@ export function AnalyticsDashboard({ onBackHome }: AnalyticsDashboardProps) {
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [range, setRange] = useState<TimeRange>('all');
   const [copiedBioLink, setCopiedBioLink] = useState(false);
+  const [promoReelAvailable, setPromoReelAvailable] = useState(false);
+  const [downloadingReel, setDownloadingReel] = useState(false);
+  const [copiedReelCaption, setCopiedReelCaption] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    fetch(PROMO_REEL_URL, { method: 'HEAD' })
+      .then((res) => {
+        if (active && res.ok) {
+          setPromoReelAvailable(true);
+        }
+      })
+      .catch(() => {
+        // Promo reel only exists in local AI Studio workspace
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const handleDownloadReel = async () => {
+    if (downloadingReel) return;
+    setDownloadingReel(true);
+    try {
+      const response = await fetch(PROMO_REEL_URL);
+      if (!response.ok) throw new Error('Download failed');
+      const blob = await response.blob();
+      const blobUrl = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = blobUrl;
+      link.download = 'dontara-instagram-reel.mp4';
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(blobUrl), 4000);
+    } catch {
+      const fallback = document.createElement('a');
+      fallback.href = `${PROMO_REEL_URL}?download=1`;
+      fallback.download = 'dontara-instagram-reel.mp4';
+      document.body.appendChild(fallback);
+      fallback.click();
+      fallback.remove();
+    } finally {
+      setDownloadingReel(false);
+    }
+  };
+
+  const handleCopyReelCaption = async () => {
+    try {
+      await navigator.clipboard.writeText(INSTAGRAM_REEL_CAPTION);
+      setCopiedReelCaption(true);
+      window.setTimeout(() => setCopiedReelCaption(false), 2200);
+    } catch {
+      setCopiedReelCaption(false);
+    }
+  };
 
   const lessonTitleById = useMemo(() => {
     const map = new Map<string, string>();
@@ -313,6 +382,57 @@ export function AnalyticsDashboard({ onBackHome }: AnalyticsDashboardProps) {
           <p className="text-xs text-[#FDE68A]/75">Private owner dashboard</p>
         </div>
       </div>
+
+      {promoReelAvailable && (
+        <section className="mt-4 rounded-2xl border border-[#F59E0B]/40 bg-[#1E1B4B] p-4 shadow-lg">
+          <div className="flex items-center gap-2">
+            <Film className="h-4 w-4 text-[#F59E0B]" aria-hidden="true" />
+            <h2 className="text-sm font-bold text-[#FFFBEB]">Instagram Promo Reel (9:16)</h2>
+          </div>
+          <p className="mt-1 text-xs text-[#FDE68A]/80">
+            1080×1920 · 29s · Telugu voiceover + captions · Ready for @dontara19
+          </p>
+
+          <div className="mx-auto mt-3 w-full max-w-[260px] overflow-hidden rounded-2xl border border-[#F59E0B]/45 bg-black shadow-xl">
+            <video
+              src={PROMO_REEL_URL}
+              controls
+              playsInline
+              preload="metadata"
+              className="aspect-[9/16] w-full object-cover"
+            />
+          </div>
+
+          <div className="mt-3 grid grid-cols-1 gap-2">
+            <button
+              type="button"
+              onClick={handleDownloadReel}
+              disabled={downloadingReel}
+              className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-[#F59E0B] px-4 py-2.5 text-xs font-bold text-[#1E1B4B] shadow-md hover:bg-[#F59E0B]/90 disabled:opacity-60"
+            >
+              <Download className="h-4 w-4" aria-hidden="true" />
+              <span>{downloadingReel ? 'Preparing MP4…' : 'Download Reel (.mp4)'}</span>
+            </button>
+            <button
+              type="button"
+              onClick={handleCopyReelCaption}
+              className="flex min-h-[40px] w-full items-center justify-center gap-2 rounded-xl border border-[#F59E0B]/40 bg-[#0F172A]/70 px-4 py-2 text-xs font-semibold text-[#FDE68A] hover:border-[#F59E0B]"
+            >
+              {copiedReelCaption ? (
+                <>
+                  <Check className="h-3.5 w-3.5 text-emerald-400" aria-hidden="true" />
+                  <span>Instagram Caption Copied!</span>
+                </>
+              ) : (
+                <>
+                  <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Copy Instagram Caption & Hashtags</span>
+                </>
+              )}
+            </button>
+          </div>
+        </section>
+      )}
 
       {!authReady ? (
         <div className="mt-8 rounded-2xl border border-[#F59E0B]/20 bg-[#1E1B4B]/60 p-6 text-center text-xs text-[#FFFBEB]/75">

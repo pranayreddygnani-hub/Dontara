@@ -219,6 +219,137 @@ async function startServer() {
     })
   );
 
+  // Serve generated promo reels locally in AI Studio (gitignored & excluded from prod dist)
+  const promoDir = path.resolve(process.cwd(), 'public/promo');
+  app.get('/promo/dontara-instagram-reel.mp4', (req: Request, res: Response) => {
+    const filePath = path.join(promoDir, 'dontara-instagram-reel.mp4');
+    if (!fs.existsSync(filePath)) {
+      res.status(404).send('Reel not found.');
+      return;
+    }
+    if (req.query.download === '1') {
+      res.setHeader('Content-Disposition', 'attachment; filename="dontara-instagram-reel.mp4"');
+    }
+    res.sendFile(filePath);
+  });
+
+  app.get('/reel', (_req: Request, res: Response) => {
+    const filePath = path.join(promoDir, 'dontara-instagram-reel.mp4');
+    if (!fs.existsSync(filePath)) {
+      res.status(404).send('Promo reel is not present in this environment.');
+      return;
+    }
+    res.type('html').send(`<!doctype html>
+<html lang="te">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>దొంతర · Instagram Reel Download</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at top, #1e1b5c 0%, #09081c 70%);
+      color: #f8fafc;
+      font-family: system-ui, -apple-system, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 28px 16px 48px;
+      gap: 20px;
+    }
+    .header { text-align: center; max-width: 440px; }
+    .header h1 { color: #f5c451; font-size: 24px; margin-bottom: 6px; }
+    .header p { color: #cbd5e1; font-size: 14px; line-height: 1.5; }
+    .phone {
+      width: min(360px, 92vw);
+      aspect-ratio: 9 / 16;
+      border-radius: 28px;
+      overflow: hidden;
+      border: 2px solid rgba(245, 196, 81, 0.45);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      background: #000;
+    }
+    video { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .actions { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; width: min(420px, 94vw); }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 13px 22px; border-radius: 999px; font-weight: 700; font-size: 15px;
+      text-decoration: none; cursor: pointer; border: none; transition: transform 0.15s;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary { background: #f5c451; color: #120f26; }
+    .btn-secondary { background: rgba(255,255,255,0.1); color: #fff; border: 1px solid rgba(255,255,255,0.2); }
+    .caption-box {
+      width: min(440px, 94vw);
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid rgba(245, 196, 81, 0.22);
+      border-radius: 16px;
+      padding: 16px;
+      font-size: 13.5px;
+      line-height: 1.6;
+      color: #e2e8f0;
+      white-space: pre-wrap;
+    }
+    .caption-label { font-size: 12px; color: #f5c451; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 8px; display: block; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>దొంతర · Instagram Reel (9:16)</h1>
+    <p>1080×1920 · 29s · Telugu Voiceover + Captions · Ready to upload to @dontara19</p>
+  </div>
+  <div class="phone">
+    <video src="/promo/dontara-instagram-reel.mp4" controls playsinline preload="metadata"></video>
+  </div>
+  <div class="actions">
+    <button class="btn btn-primary" id="downloadBtn" type="button">⬇ Download Reel (.mp4)</button>
+    <button class="btn btn-secondary" id="copyBtn" type="button">Copy Instagram Caption</button>
+  </div>
+  <div class="caption-box"><span class="caption-label">Ready-to-paste Instagram Caption</span><div id="captionText">మన తెలుగు చరిత్ర, భాష, పురాణాలు — పుస్తకాలు చదవకుండానే 5 నిమిషాల్లో కథల్లా వినండి! 🎧✨
+
+శాతవాహనులు, కాకతీయులు, విజయనగరం నుంచి తెలుగు నుడి పుట్టుక & ప్రపంచ విజ్ఞానం వరకు — 67 తెలుగు ఆడియో ఎపిసోడ్లు.
+
+✅ తెలుగు & Tenglish లో చదువుకోవచ్చు
+✅ ఫోన్ లాక్ చేసినా ఆడియో వినొచ్చు
+✅ 100% ఉచితం · 1-Tap లో యాప్ ఇన్‌స్టాల్ చేసుకోండి
+
+👉 బయోలోని dontara.in లింక్ క్లిక్ చేసి ఇప్పుడే వినండి!
+
+#Dontara #దొంతర #TeluguHistory #TeluguPodcast #TeluguStories #TeluguAudio #Kakatiya #Vijayanagara #TeluguNudi #AndhraPradesh #Telangana</div></div>
+  <script>
+    document.getElementById('downloadBtn').addEventListener('click', async () => {
+      const btn = document.getElementById('downloadBtn');
+      btn.textContent = 'Preparing MP4…';
+      try {
+        const res = await fetch('/promo/dontara-instagram-reel.mp4');
+        const blob = await res.blob();
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'dontara-instagram-reel.mp4';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 4000);
+      } catch {
+        window.location.href = '/promo/dontara-instagram-reel.mp4?download=1';
+      } finally {
+        btn.textContent = '⬇ Download Reel (.mp4)';
+      }
+    });
+    document.getElementById('copyBtn').addEventListener('click', async () => {
+      const txt = document.getElementById('captionText').textContent;
+      await navigator.clipboard.writeText(txt);
+      const btn = document.getElementById('copyBtn');
+      btn.textContent = '✓ Caption Copied!';
+      setTimeout(() => { btn.textContent = 'Copy Instagram Caption'; }, 2000);
+    });
+  </script>
+</body>
+</html>`);
+  });
+
   app.post('/api/narrate', async (req: Request, res: Response) => {
     try {
       const payload = (req.body ?? {}) as NarrateRequestBody;

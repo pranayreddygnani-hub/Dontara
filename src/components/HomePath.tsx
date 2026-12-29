@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   CheckCircle2,
   ChevronLeft,
@@ -6,10 +6,22 @@ import {
   Clock,
   Crown,
   Play,
+  Search,
+  X,
 } from 'lucide-react';
 import { CharitraSection, FOLDER_METADATA } from '../charitra/sections';
 import { RulerLesson } from '../types';
 import { useScript } from '../context/ScriptContext';
+import { buildLessonSearchIndex, searchLessons } from '../utils/lessonSearch';
+
+const QUICK_SEARCH_SUGGESTIONS = [
+  'కాకతీయ',
+  'విజయనగరం',
+  'తెలుగు',
+  'రామప్ప',
+  'ఐన్‌స్టీన్',
+  'రోమ్',
+];
 
 interface HomePathProps {
   sections: CharitraSection[];
@@ -149,10 +161,19 @@ export function HomePath({
   onSelectLesson,
 }: HomePathProps) {
   const { t } = useScript();
+  const [searchQuery, setSearchQuery] = useState('');
+  const searchInputRef = useRef<HTMLInputElement | null>(null);
   const carouselRefs = useRef<Record<string, HTMLDivElement | null>>({});
   const tabStripRefs = useRef<Record<string, HTMLDivElement | null>>({});
   const tabButtonRefs = useRef<Record<string, HTMLButtonElement | null>>({});
   const restoringCarouselRef = useRef<Record<string, boolean>>({});
+
+  const searchIndex = useMemo(() => buildLessonSearchIndex(sections), [sections]);
+  const trimmedQuery = searchQuery.trim();
+  const searchResults = useMemo(
+    () => (trimmedQuery ? searchLessons(searchIndex, trimmedQuery) : []),
+    [searchIndex, trimmedQuery]
+  );
 
   const totalLessons = sections.reduce((sum, sec) => sum + sec.lessons.length, 0);
   const completedCount = completedIds.length;
@@ -295,9 +316,153 @@ export function HomePath({
         <h1 className="font-display-te mt-1 text-xl font-semibold leading-snug text-[#FFFBEB] text-balance">
           {t('చరిత్ర, భాష & విజ్ఞాన కథలు')}
         </h1>
+
+        {/* Instant Lesson Search (Telugu, English & Tenglish) */}
+        <div className="relative mt-3.5">
+          <Search
+            className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#F59E0B]/80"
+            aria-hidden="true"
+          />
+          <input
+            ref={searchInputRef}
+            type="search"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Escape' && searchQuery) {
+                setSearchQuery('');
+              }
+            }}
+            placeholder={t('పాఠం, రాజు లేదా అంశం వెతకండి...')}
+            aria-label={t('పాఠాలు వెతకండి')}
+            className="w-full min-h-[44px] rounded-xl border border-[#F59E0B]/40 bg-[#121033]/95 pl-10 pr-10 py-2.5 text-sm text-[#FFFBEB] placeholder:text-[#FFFBEB]/50 shadow-inner transition-colors focus:border-[#F59E0B] focus:outline-none focus:ring-2 focus:ring-[#F59E0B]/35 [&::-webkit-search-cancel-button]:hidden"
+          />
+          {searchQuery && (
+            <button
+              type="button"
+              onClick={() => {
+                setSearchQuery('');
+                searchInputRef.current?.focus();
+              }}
+              aria-label={t('శోధనను క్లియర్ చేయండి')}
+              className="absolute right-1.5 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-lg text-[#FFFBEB]/70 transition-colors hover:bg-[#FFFBEB]/10 hover:text-[#FFFBEB] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F59E0B]"
+            >
+              <X className="h-4 w-4" aria-hidden="true" />
+            </button>
+          )}
+        </div>
       </section>
 
-      {folderGroups.map((group) => {
+      {trimmedQuery ? (
+        <section aria-label={t('శోధన ఫలితాలు')} className="space-y-3.5">
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-xs font-semibold text-[#FDE68A] tabular-nums">
+              {searchResults.length > 0
+                ? t(`${searchResults.length} పాఠాలు దొరికాయి`)
+                : t('పాఠాలు దొరకలేదు')}
+            </p>
+            <button
+              type="button"
+              onClick={() => setSearchQuery('')}
+              className="text-xs font-medium text-[#FFFBEB]/75 underline underline-offset-4 transition-colors hover:text-[#F59E0B]"
+            >
+              {t('అన్నీ చూడండి')}
+            </button>
+          </div>
+
+          {searchResults.length > 0 ? (
+            <div className="space-y-3.5">
+              {searchResults.map(({ lesson, section }) => {
+                const isCompleted = completedIds.includes(lesson.id);
+
+                return (
+                  <button
+                    key={lesson.id}
+                    type="button"
+                    onClick={() => onSelectLesson(lesson)}
+                    className={`group flex w-full flex-col rounded-2xl border p-4 text-left transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F59E0B] ${
+                      isCompleted
+                        ? 'border-[#F59E0B]/45 bg-[#FFFBEB] text-[#1E1B4B] shadow-md hover:border-[#F59E0B] active:scale-[0.99]'
+                        : 'border-[#F59E0B] bg-[#FFFBEB] text-[#1E1B4B] shadow-lg shadow-[#F59E0B]/10 hover:shadow-[#F59E0B]/20 active:scale-[0.99]'
+                    }`}
+                  >
+                    <p className="mb-2 text-[11px] font-semibold tracking-wide text-[#B45309]">
+                      {t(section.folderLabel)} <span aria-hidden="true">›</span> {t(section.title)}
+                    </p>
+
+                    <div className="flex items-start gap-3.5">
+                      <div className="relative h-16 w-14 shrink-0 overflow-hidden rounded-xl border border-[#F59E0B]/60 bg-[#1E1B4B]">
+                        <img
+                          src={lesson.portraitUrl}
+                          alt={t(lesson.name)}
+                          referrerPolicy="no-referrer"
+                          className="h-full w-full object-cover object-top"
+                        />
+                      </div>
+
+                      <div className="min-w-0 flex-1">
+                        <p className="text-xs font-medium text-[#92400E]">
+                          {t(lesson.dynasty)} <span aria-hidden="true">·</span>{' '}
+                          <span className="tabular-nums">{t(lesson.era)}</span>
+                        </p>
+
+                        <h3 className="font-display-te mt-0.5 text-base font-semibold leading-snug text-[#1E1B4B]">
+                          {t(lesson.name)}
+                        </h3>
+
+                        <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-[#1E1B4B]/80">
+                          {t(lesson.hook)}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="mt-3 flex items-center justify-between border-t border-[#1E1B4B]/10 pt-2.5 text-xs font-semibold text-[#1E1B4B]">
+                      {isCompleted ? (
+                        <span className="flex items-center gap-1.5 text-emerald-700">
+                          <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
+                          {t('పూర్తయింది · మళ్ళీ చదవండి')}
+                        </span>
+                      ) : (
+                        <span className="flex items-center gap-1.5 text-[#B45309] tabular-nums">
+                          <Play className="h-3.5 w-3.5 fill-current shrink-0" aria-hidden="true" />
+                          {t('కథ ప్రారంభించండి · +50 XP')}
+                        </span>
+                      )}
+
+                      <ChevronRight
+                        className="h-4 w-4 text-[#1E1B4B]/60 transition-transform group-hover:translate-x-0.5"
+                        aria-hidden="true"
+                      />
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          ) : (
+            <div className="rounded-2xl border border-[#F59E0B]/30 bg-[#121033]/85 p-5 text-center">
+              <p className="text-sm font-semibold text-[#FFFBEB]">
+                {t(`"${trimmedQuery}" కోసం పాఠాలు దొరకలేదు`)}
+              </p>
+              <p className="mt-1.5 text-xs leading-relaxed text-[#FFFBEB]/70">
+                {t('తెలుగు లేదా ఇంగ్లీష్‌లో వేరే పేరు ప్రయత్నించండి:')}
+              </p>
+              <div className="mt-3.5 flex flex-wrap justify-center gap-2">
+                {QUICK_SEARCH_SUGGESTIONS.map((term) => (
+                  <button
+                    key={term}
+                    type="button"
+                    onClick={() => setSearchQuery(t(term))}
+                    className="rounded-lg border border-[#F59E0B]/40 bg-[#1E1B4B] px-3 py-1.5 text-xs font-medium text-[#FDE68A] transition-colors hover:border-[#F59E0B] hover:bg-[#1E1B4B]/80"
+                  >
+                    {t(term)}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+        </section>
+      ) : (
+        folderGroups.map((group) => {
         const folderLessonCount = group.items.reduce((sum, s) => sum + s.lessons.length, 0);
         const folderCompletedCount = group.items.reduce(
           (sum, s) =>
@@ -600,7 +765,8 @@ export function HomePath({
             )}
           </section>
         );
-      })}
+      })
+      )}
     </main>
   );
 }
