@@ -35,7 +35,7 @@ export interface CharitraSection {
 export const DAKSHINA_BHARATA_CHARITRA: CharitraSection = {
   id: 'dakshina-bharata-charitra',
   folderId: 'charitra',
-  folderLabel: 'చరిత్ర',
+  folderLabel: 'భారత చరిత్ర',
   title: 'దక్షిణ భారత చరిత్ర',
   description: 'దక్షిణ భారతాన్ని పాలించిన వీర రాజులు, గొప్ప సామ్రాజ్యాల చరిత్ర.',
   thumbnailUrl: '/src/assets/images/kakatiya_ramappa_temple_1797596634476.jpg',
@@ -55,7 +55,7 @@ export const DAKSHINA_BHARATA_CHARITRA: CharitraSection = {
 export const ANDHRULA_SANGHIKA_CHARITRA: CharitraSection = {
   id: 'andhrula-sanghika-charitra',
   folderId: 'charitra',
-  folderLabel: 'చరిత్ర',
+  folderLabel: 'భారత చరిత్ర',
   title: 'ఆంధ్రుల సాంఘిక చరిత్ర',
   description:
     'వెయ్యేళ్ళుగా తెలుగు ప్రజల బ్రతుకు, తిండి, బట్టలు, పండుగలు, ఊర్ల పాలన, కట్టుబాట్ల కథ.',
@@ -65,8 +65,8 @@ export const ANDHRULA_SANGHIKA_CHARITRA: CharitraSection = {
 
 export const ROMAN_GANATANTRA_CHARITRA: CharitraSection = {
   id: 'roman-ganatantra-charitra',
-  folderId: 'charitra',
-  folderLabel: 'చరిత్ర',
+  folderId: 'roman-history',
+  folderLabel: 'రోమన్ గణతంత్ర చరిత్ర',
   title: 'రోమన్ గణతంత్ర చరిత్ర',
   description:
     'రోమ్ నగర స్థాపన, ఏడుగురు రాజులు, బ్రూటస్ గణతంత్ర విప్లవం, లాటిన్ లీగ్ చరిత్ర.',
@@ -87,7 +87,7 @@ const VIJAYANAGARA_SAMRAJYAM_LESSONS: RulerLesson[] = [
 export const VIJAYANAGARA_SAMRAJYAM_SECTION: CharitraSection = {
   id: 'vijayanagara-samrajyam',
   folderId: 'charitra',
-  folderLabel: 'చరిత్ర',
+  folderLabel: 'భారత చరిత్ర',
   title: 'విజయనగర సామ్రాజ్యం',
   description: 'సంగమ, సాళువ, తుళువ, అరవీడు రాజవంశాల సంపూర్ణ చరిత్ర (1336 – 1646).',
   thumbnailUrl: '/src/assets/images/krishnadevaraya_royal_portrait_1797445143701.jpg',
@@ -180,7 +180,11 @@ export interface FolderMeta {
 export const FOLDER_METADATA: Record<string, FolderMeta> = {
   charitra: {
     coverImageUrl: '/src/assets/images/charitra_folder_cover_1797601012659.jpg',
-    subtitle: 'దక్షిణ భారత, పల్నాటి యుద్ధం, ఆంధ్రుల సాంఘిక, విజయనగర & రోమన్ చరిత్ర',
+    subtitle: 'దక్షిణ భారత, పల్నాటి యుద్ధం, ఆంధ్రుల సాంఘిక & విజయనగర చరిత్ర',
+  },
+  'roman-history': {
+    coverImageUrl: '/src/assets/images/roman_senate_assembly_1797596632489.jpg',
+    subtitle: 'రోమ్ నగర స్థాపన, ఏడుగురు రాజులు, బ్రూటస్ గణతంత్ర విప్లవం & లాటిన్ లీగ్',
   },
   'telugu-bhasha': {
     coverImageUrl: '/src/assets/images/telugu_woman_folder_cover_1797605974348.jpg',
@@ -218,11 +222,11 @@ export const CHARITRA_SECTIONS: CharitraSection[] = [
   DAKSHINA_BHARATA_CHARITRA,
   ANDHRULA_SANGHIKA_CHARITRA,
   VIJAYANAGARA_SAMRAJYAM_SECTION,
-  ROMAN_GANATANTRA_CHARITRA,
   TELUGU_BHASHA_CHARITRA,
   MESOPOTAMIAN_MYTHOLOGY_SECTION,
   ISLAMIC_HISTORY_SECTION,
   CHRISTIAN_HISTORY_SECTION,
+  ROMAN_GANATANTRA_CHARITRA,
   INFLUENTIAL_PERSONALITIES_SECTION,
   SOCIO_POLITICAL_MOVEMENTS_SECTION,
   INDIAN_TEMPLES_ARCHITECTURE_SECTION,
