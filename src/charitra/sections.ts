@@ -32,24 +32,55 @@ export interface CharitraSection {
   lessons: RulerLesson[];
 }
 
+const RULER_BY_ID = new Map(RULER_LESSONS.map((lesson) => [lesson.id, lesson]));
+const PERSONALITY_BY_ID = new Map(
+  INFLUENTIAL_PERSONALITIES_LESSONS.map((lesson) => [lesson.id, lesson])
+);
+const TEMPLE_BY_ID = new Map(
+  INDIAN_TEMPLES_ARCHITECTURE_LESSONS.map((lesson) => [lesson.id, lesson])
+);
+const MOVEMENT_BY_ID = new Map(
+  SOCIO_POLITICAL_MOVEMENTS_LESSONS.map((lesson) => [lesson.id, lesson])
+);
+
+function pickOrderedLessons(
+  source: RulerLesson[],
+  byId: Map<string, RulerLesson>,
+  orderedIds: string[]
+): RulerLesson[] {
+  const picked = orderedIds
+    .map((id) => byId.get(id))
+    .filter((lesson): lesson is RulerLesson => Boolean(lesson));
+  const pickedSet = new Set(picked.map((l) => l.id));
+  const leftovers = source.filter((l) => !pickedSet.has(l.id));
+  return [...picked, ...leftovers].map((lesson, idx) => ({
+    ...lesson,
+    order: idx + 1,
+  }));
+}
+
 export const DAKSHINA_BHARATA_CHARITRA: CharitraSection = {
   id: 'dakshina-bharata-charitra',
   folderId: 'charitra',
   folderLabel: 'భారత చరిత్ర',
   title: 'దక్షిణ భారత చరిత్ర',
-  description: 'దక్షిణ భారతాన్ని పాలించిన వీర రాజులు, గొప్ప సామ్రాజ్యాల చరిత్ర.',
+  description: 'దక్షిణ భారతాన్ని పాలించిన వీర రాజులు, గొప్ప సామ్రాజ్యాల కాలానుక్రమ చరిత్ర.',
   thumbnailUrl: '/src/assets/images/kakatiya_ramappa_temple_1797596634476.jpg',
   lessons: [
     CHALUKYA_DYNASTY_LESSON,
-    ...RULER_LESSONS.filter((lesson) => lesson.id !== 'pulakeshin-ii'),
     KAKATIYA_DYNASTY_LESSON,
     PALNATI_YUDDHAM_STORY,
+    RULER_BY_ID.get('rudrama-devi'),
     KAKATIYA_CULTURE_LESSON,
     POST_KAKATIYA_NAYAKAS_LESSON,
-  ].map((lesson, idx) => ({
-    ...lesson,
-    order: idx + 1,
-  })),
+    RULER_BY_ID.get('harihara-i'),
+    RULER_BY_ID.get('krishnadevaraya'),
+  ]
+    .filter((lesson): lesson is RulerLesson => Boolean(lesson))
+    .map((lesson, idx) => ({
+      ...lesson,
+      order: idx + 1,
+    })),
 };
 
 export const ANDHRULA_SANGHIKA_CHARITRA: CharitraSection = {
@@ -138,15 +169,44 @@ export const CHRISTIAN_HISTORY_SECTION: CharitraSection = {
   lessons: CHRISTIAN_HISTORY_LESSONS,
 };
 
+const GLOBAL_PERSONALITY_IDS = [
+  'personality-martin-luther',
+  'personality-isaac-newton',
+  'personality-marie-curie',
+  'personality-albert-einstein',
+  'personality-mlk-jr',
+];
+
+const INDIAN_EMPEROR_IDS = [
+  'personality-pulakeshin-ii',
+  'personality-amoghavarsha',
+  'personality-rajendra-chola',
+];
+
 export const INFLUENTIAL_PERSONALITIES_SECTION: CharitraSection = {
   id: 'influential-personalities-section',
   folderId: 'influential-personalities',
   folderLabel: 'ప్రభావవంతమైన వ్యక్తులు',
-  title: 'ప్రభావవంతమైన వ్యక్తులు',
+  title: 'విజ్ఞానం & సంస్కర్తలు',
   description:
-    'మేరీ క్యూరీ, ఐజాక్ న్యూటన్, ఆల్బర్ట్ ఐన్‌స్టీన్, మార్టిన్ లూథర్, మార్టిన్ లూథర్ కింగ్ జూనియర్, అమోఘవర్షుడు, ఇమ్మడి పులకేశి, రాజేంద్ర చోళుడు.',
+    'మార్టిన్ లూథర్, ఐజాక్ న్యూటన్, మేరీ క్యూరీ, ఆల్బర్ట్ ఐన్‌స్టీన్, మార్టిన్ లూథర్ కింగ్ జూనియర్ — ప్రపంచ గతిని మార్చిన మేధావులు.',
   thumbnailUrl: '/src/assets/images/isaac_newton_optics_1797701760446.jpg',
-  lessons: INFLUENTIAL_PERSONALITIES_LESSONS,
+  lessons: GLOBAL_PERSONALITY_IDS.map((id) => PERSONALITY_BY_ID.get(id))
+    .filter((lesson): lesson is RulerLesson => Boolean(lesson))
+    .map((lesson, idx) => ({ ...lesson, order: idx + 1 })),
+};
+
+export const INDIAN_EMPERORS_PERSONALITIES_SECTION: CharitraSection = {
+  id: 'indian-emperors-personalities-section',
+  folderId: 'influential-personalities',
+  folderLabel: 'ప్రభావవంతమైన వ్యక్తులు',
+  title: 'భారతీయ చక్రవర్తులు',
+  description:
+    'ఇమ్మడి పులకేశి, అమోఘవర్షుడు, రాజేంద్ర చోళుడు — దక్షిణ భారత చరిత్రలో చిరస్థాయిగా నిలిచిన మహారాజులు.',
+  thumbnailUrl: '/src/assets/images/rajendra_chola_navy_1797701762438.jpg',
+  lessons: INDIAN_EMPEROR_IDS.map((id) => PERSONALITY_BY_ID.get(id))
+    .filter((lesson): lesson is RulerLesson => Boolean(lesson))
+    .map((lesson, idx) => ({ ...lesson, order: idx + 1 })),
 };
 
 export const SOCIO_POLITICAL_MOVEMENTS_SECTION: CharitraSection = {
@@ -155,20 +215,56 @@ export const SOCIO_POLITICAL_MOVEMENTS_SECTION: CharitraSection = {
   folderLabel: 'సామాజిక-రాజకీయ ఉద్యమాలు',
   title: 'సామాజిక-రాజకీయ ఉద్యమాలు & చారిత్రక ఘటనలు',
   description:
-    'ప్రపంచ చరిత్ర గతిని మార్చిన మార్క్సిజం, నాజీయిజం, వలసవాదం (Colonialism) — మూలాలు, ప్రభావాలు, చారిత్రక పాఠాలు.',
+    'ప్రపంచ చరిత్ర గతిని మార్చిన వలసవాదం (Colonialism), మార్క్సిజం, నాజీయిజం — మూలాలు, ప్రభావాలు, చారిత్రక పాఠాలు.',
   thumbnailUrl: '/src/assets/images/socio_political_era_1797701762781.jpg',
-  lessons: SOCIO_POLITICAL_MOVEMENTS_LESSONS,
+  lessons: pickOrderedLessons(SOCIO_POLITICAL_MOVEMENTS_LESSONS, MOVEMENT_BY_ID, [
+    'movement-colonialism',
+    'movement-marxism',
+    'movement-nazism',
+  ]),
 };
+
+const INDIAN_TEMPLE_IDS = [
+  'temple-ramappa',
+  'temple-thanjavur-periya-kovil',
+  'temple-kailasanatha-ellora',
+  'temple-belur-halebidu',
+  'temple-konark-sun',
+];
+
+const MEGALITH_MONUMENT_IDS = [
+  'monument-mudumal-menhir',
+  'monument-egyptian-pyramids',
+  'monument-stonehenge',
+  'monument-moai-statues',
+];
 
 export const INDIAN_TEMPLES_ARCHITECTURE_SECTION: CharitraSection = {
   id: 'indian-temples-architecture',
   folderId: 'indian-temples',
   folderLabel: 'ప్రాచీన ఆలయాలు & శిలా అద్భుతాలు',
-  title: 'ప్రాచీన ఆలయాలు & శిలా నిర్మాణ అద్భుతాలు',
+  title: 'భారతీయ ఆలయాలు',
   description:
-    'రామప్ప, తంజావూరు పెరియ కోవిల్, ఎల్లోరా కైలాసనాథ, బేలూరు-హళేబీడు, కోణార్క్, మోవాయ్ విగ్రహాలు, ముడుమాల్ నిలువు రాళ్ళు, స్టోన్‌హెంజ్ & ఈజిప్ట్ పిరమిడ్ల నిర్మాణ రహస్యాలు.',
+    'రామప్ప, తంజావూరు పెరియ కోవిల్, ఎల్లోరా కైలాసనాథ, బేలూరు-హళేబీడు, కోణార్క్ సూర్య దేవాలయ నిర్మాణ రహస్యాలు.',
   thumbnailUrl: '/src/assets/images/indian_temples_cover_1797782932596.jpg',
-  lessons: INDIAN_TEMPLES_ARCHITECTURE_LESSONS,
+  lessons: INDIAN_TEMPLE_IDS.map((id) => TEMPLE_BY_ID.get(id))
+    .filter((lesson): lesson is RulerLesson => Boolean(lesson))
+    .map((lesson, idx) => ({ ...lesson, order: idx + 1 })),
+};
+
+export const WORLD_MEGALITHS_SECTION: CharitraSection = {
+  id: 'world-megaliths-architecture',
+  folderId: 'indian-temples',
+  folderLabel: 'ప్రాచీన ఆలయాలు & శిలా అద్భుతాలు',
+  title: 'శిలా అద్భుతాలు',
+  description:
+    'తెలంగాణ ముడుమాల్ నిలువు రాళ్ళు, ఈజిప్ట్ గీజా పిరమిడ్లు, స్టోన్‌హెంజ్ & ఈస్టర్ ఐలాండ్ మోవాయ్ విగ్రహాల రహస్యాలు.',
+  thumbnailUrl:
+    TEMPLE_BY_ID.get('monument-egyptian-pyramids')?.portraitUrl ??
+    '/src/assets/images/indian_temples_cover_1797782932596.jpg',
+  lessons: MEGALITH_MONUMENT_IDS.map((id) => TEMPLE_BY_ID.get(id))
+    .filter((lesson): lesson is RulerLesson => Boolean(lesson))
+    .map((lesson, idx) => ({ ...lesson, order: idx + 1 })),
 };
 
 export interface FolderMeta {
@@ -205,16 +301,16 @@ export const FOLDER_METADATA: Record<string, FolderMeta> = {
   },
   'influential-personalities': {
     coverImageUrl: '/src/assets/images/isaac_newton_optics_1797701760446.jpg',
-    subtitle: 'మేరీ క్యూరీ, న్యూటన్, ఐన్‌స్టీన్, మార్టిన్ లూథర్, MLK, అమోఘవర్షుడు, పులకేశి II & రాజేంద్ర చోళుడు',
+    subtitle: 'విజ్ఞానం & సంస్కర్తలు (న్యూటన్, క్యూరీ, ఐన్‌స్టీన్, MLK) · భారతీయ చక్రవర్తులు',
     coverPositionClass: 'object-[50%_25%]',
   },
   'socio-political-movements': {
     coverImageUrl: '/src/assets/images/socio_political_era_1797701762781.jpg',
-    subtitle: 'మార్క్సిజం, నాజీయిజం & వలసవాదం — చారిత్రక ఉద్యమాలు, ఘటనలు',
+    subtitle: 'వలసవాదం, మార్క్సిజం & నాజీయిజం — చారిత్రక ఉద్యమాలు, ఘటనలు',
   },
   'indian-temples': {
     coverImageUrl: '/src/assets/images/indian_temples_cover_1797782932596.jpg',
-    subtitle: 'రామప్ప, పెరియ కోవిల్, కైలాసనాథ, బేలూరు, కోణార్క్, మోవాయ్, ముడుమాల్, స్టోన్‌హెంజ్ & పిరమిడ్లు',
+    subtitle: 'భారతీయ ఆలయాలు (రామప్ప, పెరియ కోవిల్, ఎల్లోరా) · శిలా అద్భుతాలు (ముడుమాల్, పిరమిడ్లు)',
   },
 };
 
@@ -223,13 +319,15 @@ export const CHARITRA_SECTIONS: CharitraSection[] = [
   ANDHRULA_SANGHIKA_CHARITRA,
   VIJAYANAGARA_SAMRAJYAM_SECTION,
   TELUGU_BHASHA_CHARITRA,
-  MESOPOTAMIAN_MYTHOLOGY_SECTION,
+  INDIAN_TEMPLES_ARCHITECTURE_SECTION,
+  WORLD_MEGALITHS_SECTION,
+  INFLUENTIAL_PERSONALITIES_SECTION,
+  INDIAN_EMPERORS_PERSONALITIES_SECTION,
   ISLAMIC_HISTORY_SECTION,
   CHRISTIAN_HISTORY_SECTION,
   ROMAN_GANATANTRA_CHARITRA,
-  INFLUENTIAL_PERSONALITIES_SECTION,
   SOCIO_POLITICAL_MOVEMENTS_SECTION,
-  INDIAN_TEMPLES_ARCHITECTURE_SECTION,
+  MESOPOTAMIAN_MYTHOLOGY_SECTION,
 ].map((section) => ({
   ...section,
   lessons: section.lessons.map(attachLessonFrames),
