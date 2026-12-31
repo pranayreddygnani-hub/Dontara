@@ -350,6 +350,104 @@ async function startServer() {
 </html>`);
   });
 
+  app.get('/promo/dontara-x-cover.jpg', (req: Request, res: Response) => {
+    const filePath = path.join(promoDir, 'dontara-x-cover.jpg');
+    if (!fs.existsSync(filePath)) {
+      res.status(404).send('X cover not found.');
+      return;
+    }
+    if (req.query.download === '1') {
+      res.setHeader('Content-Disposition', 'attachment; filename="dontara-x-cover.jpg"');
+    }
+    res.sendFile(filePath);
+  });
+
+  app.get('/x-cover', (_req: Request, res: Response) => {
+    const filePath = path.join(promoDir, 'dontara-x-cover.jpg');
+    if (!fs.existsSync(filePath)) {
+      res.status(404).send('X cover banner is not present in this environment.');
+      return;
+    }
+    res.type('html').send(`<!doctype html>
+<html lang="te">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>దొంతర · X Cover Banner (1500×500)</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at top, #1e1b5c 0%, #09081c 70%);
+      color: #f8fafc;
+      font-family: system-ui, -apple-system, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 28px 16px 48px;
+      gap: 20px;
+    }
+    .header { text-align: center; max-width: 720px; }
+    .header h1 { color: #f5c451; font-size: 24px; margin-bottom: 6px; }
+    .header p { color: #cbd5e1; font-size: 14px; line-height: 1.5; }
+    .banner-frame {
+      width: min(920px, 95vw);
+      aspect-ratio: 3 / 1;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 2px solid rgba(245, 196, 81, 0.45);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      background: #090720;
+    }
+    .banner-frame img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .actions { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 13px 26px; border-radius: 999px; font-weight: 700; font-size: 15px;
+      text-decoration: none; cursor: pointer; border: none; transition: transform 0.15s;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary { background: #f5c451; color: #120f26; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>దొంతర · X Header Banner (1500×500)</h1>
+    <p>Exact 3:1 X cover size · Bottom-left clear for your circular profile avatar</p>
+  </div>
+  <div class="banner-frame">
+    <img src="/promo/dontara-x-cover.jpg" alt="దొంతర X Cover Banner" />
+  </div>
+  <div class="actions">
+    <button class="btn btn-primary" id="downloadBtn" type="button">⬇ Download X Cover (.jpg)</button>
+  </div>
+  <script>
+    document.getElementById('downloadBtn').addEventListener('click', async () => {
+      const btn = document.getElementById('downloadBtn');
+      btn.textContent = 'Preparing JPG…';
+      try {
+        const res = await fetch('/promo/dontara-x-cover.jpg');
+        const blob = await res.blob();
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'dontara-x-cover.jpg';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 4000);
+      } catch {
+        window.location.href = '/promo/dontara-x-cover.jpg?download=1';
+      } finally {
+        btn.textContent = '⬇ Download X Cover (.jpg)';
+      }
+    });
+  </script>
+</body>
+</html>`);
+  });
+
   app.post('/api/narrate', async (req: Request, res: Response) => {
     try {
       const payload = (req.body ?? {}) as NarrateRequestBody;

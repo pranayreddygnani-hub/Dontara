@@ -105,6 +105,36 @@ const CURATED_STORY_BRIDGES: Record<string, ConnectedStorySpec[]> = {
       reason: 'రాయల కాలపు తెలుగు ప్రజల జీవనశైలి & కట్టుబాటు',
     },
   ],
+  'sanghika-6-qutb-shahi': [
+    {
+      targetLessonId: 'sarvai-papadu',
+      reason: 'గోల్కొండ పతనం తర్వాత మొఘలులను ఎదిరించిన సర్దార్ సర్వాయి పాపన్న',
+    },
+    {
+      targetLessonId: 'sanghika-7-company',
+      reason: 'ఆంధ్రుల సాంఘిక చరిత్ర · కంపెనీ కాలపు మార్పులు',
+    },
+  ],
+  'sarvai-papadu': [
+    {
+      targetLessonId: 'panduga-sayanna',
+      reason: 'తర్వాతి శతాబ్దంలో పాలమూరు పేదల పక్షాన నిలిచిన "తెలంగాణ రాబిన్ హుడ్"',
+    },
+    {
+      targetLessonId: 'sanghika-6-qutb-shahi',
+      reason: 'పాపన్న కాలానికి ముందు గోల్కొండ-తెలుగు నేల సాంఘిక జీవనం',
+    },
+  ],
+  'panduga-sayanna': [
+    {
+      targetLessonId: 'sarvai-papadu',
+      reason: 'తెలంగాణ తొలి బహుజన ప్రజా వీరుడు సర్దార్ సర్వాయి పాపన్న కథ',
+    },
+    {
+      targetLessonId: 'sanghika-7-company',
+      reason: '19వ శతాబ్దంలో తెలుగు ప్రజల సాంఘిక జీవనం & మార్పులు',
+    },
+  ],
   'sanghika-7-company': [
     {
       targetLessonId: 'movement-colonialism',
@@ -185,6 +215,26 @@ const CURATED_STORY_BRIDGES: Record<string, ConnectedStorySpec[]> = {
     {
       targetLessonId: 'personality-mlk-jr',
       reason: 'లూథర్ పేరునే పెట్టుకున్న పౌర హక్కుల పోరాట యోధుడు',
+    },
+  ],
+  'movement-nazism': [
+    {
+      targetLessonId: 'landmark-kesavananda-bharati',
+      reason: 'జర్మనీలా భారత్ ఎన్నడూ నియంతృత్వం కాకుండా కాపాడిన 1973 కేశవానంద భారతి తీర్పు',
+    },
+    {
+      targetLessonId: 'personality-mlk-jr',
+      reason: 'పౌర హక్కులు & రాజ్యాంగ సమానత్వం కోసం పోరాడిన మార్టిన్ లూథర్ కింగ్',
+    },
+  ],
+  'landmark-kesavananda-bharati': [
+    {
+      targetLessonId: 'movement-colonialism',
+      reason: 'బ్రిటిష్ వలస పాలన నుండి భారత స్వతంత్ర రాజ్యాంగ ప్రయాణం ఎలా మొదలైంది',
+    },
+    {
+      targetLessonId: 'personality-mlk-jr',
+      reason: 'ప్రజాస్వామ్యం & పౌర హక్కుల రక్షణకు మరో ప్రపంచ స్ఫూర్తి',
     },
   ],
 

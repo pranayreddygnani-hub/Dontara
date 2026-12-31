@@ -19,6 +19,8 @@ import { PALNATI_YUDDHAM_STORY } from './palnatiYuddham';
 import { INFLUENTIAL_PERSONALITIES_LESSONS } from './influentialPersonalities';
 import { SOCIO_POLITICAL_MOVEMENTS_LESSONS } from './socioPoliticalMovements';
 import { INDIAN_TEMPLES_ARCHITECTURE_LESSONS } from './indianTemplesArchitecture';
+import { TELANGANA_HEROES_LESSONS } from './telanganaHeroes';
+import { KESAVANANDA_BHARATI_LESSON } from './kesavanandaBharati';
 import { attachLessonFrames } from './withLessonFrames';
 import { RulerLesson } from '../types';
 
@@ -125,6 +127,17 @@ export const VIJAYANAGARA_SAMRAJYAM_SECTION: CharitraSection = {
   lessons: VIJAYANAGARA_SAMRAJYAM_LESSONS,
 };
 
+export const TELANGANA_PRAJA_VEERULU_SECTION: CharitraSection = {
+  id: 'telangana-praja-veerulu',
+  folderId: 'charitra',
+  folderLabel: 'భారత చరిత్ర',
+  title: 'తెలంగాణ ప్రజా వీరులు',
+  description:
+    'మొఘల్, నిజాం, దొరల దౌర్జన్యాన్ని ఎదిరించిన సర్దార్ సర్వాయి పాపన్న & పండుగ సాయన్న వీరగాథలు.',
+  thumbnailUrl: '/src/assets/images/sarvai_papadu_portrait_1798644856413.jpg',
+  lessons: TELANGANA_HEROES_LESSONS,
+};
+
 export const TELUGU_BHASHA_CHARITRA: CharitraSection = {
   id: 'telugu-bhasha-charitra',
   folderId: 'telugu-bhasha',
@@ -224,6 +237,17 @@ export const SOCIO_POLITICAL_MOVEMENTS_SECTION: CharitraSection = {
   ]),
 };
 
+export const INDIAN_CONSTITUTION_SECTION: CharitraSection = {
+  id: 'indian-constitution-landmarks',
+  folderId: 'indian-constitution',
+  folderLabel: 'భారత రాజ్యాంగం & తీర్పులు',
+  title: 'చారిత్రక రాజ్యాంగ తీర్పులు',
+  description:
+    'భారత ప్రజాస్వామ్యాన్నీ రాజ్యాంగ ఆత్మనూ కాపాడిన చారిత్రక సుప్రీంకోర్టు తీర్పులు, మౌలిక నిర్మాణ సిద్ధాంతం.',
+  thumbnailUrl: '/src/assets/images/kesavananda_supreme_court_1798649399583.jpg',
+  lessons: [KESAVANANDA_BHARATI_LESSON],
+};
+
 const INDIAN_TEMPLE_IDS = [
   'temple-ramappa',
   'temple-thanjavur-periya-kovil',
@@ -276,7 +300,7 @@ export interface FolderMeta {
 export const FOLDER_METADATA: Record<string, FolderMeta> = {
   charitra: {
     coverImageUrl: '/src/assets/images/charitra_folder_cover_1797601012659.jpg',
-    subtitle: 'దక్షిణ భారత, పల్నాటి యుద్ధం, ఆంధ్రుల సాంఘిక & విజయనగర చరిత్ర',
+    subtitle: 'దక్షిణ భారత, సాంఘిక చరిత్ర, విజయనగరం & తెలంగాణ ప్రజా వీరులు',
   },
   'roman-history': {
     coverImageUrl: '/src/assets/images/roman_senate_assembly_1797596632489.jpg',
@@ -308,6 +332,10 @@ export const FOLDER_METADATA: Record<string, FolderMeta> = {
     coverImageUrl: '/src/assets/images/socio_political_era_1797701762781.jpg',
     subtitle: 'వలసవాదం, మార్క్సిజం & నాజీయిజం — చారిత్రక ఉద్యమాలు, ఘటనలు',
   },
+  'indian-constitution': {
+    coverImageUrl: '/src/assets/images/kesavananda_supreme_court_1798649399583.jpg',
+    subtitle: 'కేశవానంద భారతి కేసు (1973) · మౌలిక నిర్మాణం & చారిత్రక తీర్పులు',
+  },
   'indian-temples': {
     coverImageUrl: '/src/assets/images/indian_temples_cover_1797782932596.jpg',
     subtitle: 'భారతీయ ఆలయాలు (రామప్ప, పెరియ కోవిల్, ఎల్లోరా) · శిలా అద్భుతాలు (ముడుమాల్, పిరమిడ్లు)',
@@ -318,6 +346,7 @@ export const CHARITRA_SECTIONS: CharitraSection[] = [
   DAKSHINA_BHARATA_CHARITRA,
   ANDHRULA_SANGHIKA_CHARITRA,
   VIJAYANAGARA_SAMRAJYAM_SECTION,
+  TELANGANA_PRAJA_VEERULU_SECTION,
   TELUGU_BHASHA_CHARITRA,
   INDIAN_TEMPLES_ARCHITECTURE_SECTION,
   WORLD_MEGALITHS_SECTION,
@@ -327,6 +356,7 @@ export const CHARITRA_SECTIONS: CharitraSection[] = [
   CHRISTIAN_HISTORY_SECTION,
   ROMAN_GANATANTRA_CHARITRA,
   SOCIO_POLITICAL_MOVEMENTS_SECTION,
+  INDIAN_CONSTITUTION_SECTION,
   MESOPOTAMIAN_MYTHOLOGY_SECTION,
 ].map((section) => ({
   ...section,

@@ -8,6 +8,7 @@ import {
   Copy,
   Download,
   Film,
+  Image as ImageIcon,
   Lock,
   LogOut,
   RefreshCw,
@@ -27,6 +28,7 @@ import { ALL_CHARITRA_LESSONS } from '../charitra/sections';
 
 const OWNER_EMAIL = 'pranayreddygnani@gmail.com';
 const PROMO_REEL_URL = '/promo/dontara-instagram-reel.mp4';
+const PROMO_X_COVER_URL = '/promo/dontara-x-cover.jpg';
 const INSTAGRAM_REEL_CAPTION = `మన తెలుగు చరిత్ర, భాష, పురాణాలు — పుస్తకాలు చదవకుండానే 5 నిమిషాల్లో కథల్లా వినండి! 🎧✨
 
 శాతవాహనులు, కాకతీయులు, విజయనగరం నుంచి తెలుగు నుడి పుట్టుక & ప్రపంచ విజ్ఞానం వరకు — 67 తెలుగు ఆడియో ఎపిసోడ్లు.
@@ -89,6 +91,8 @@ export function AnalyticsDashboard({ onBackHome }: AnalyticsDashboardProps) {
   const [promoReelAvailable, setPromoReelAvailable] = useState(false);
   const [downloadingReel, setDownloadingReel] = useState(false);
   const [copiedReelCaption, setCopiedReelCaption] = useState(false);
+  const [xCoverAvailable, setXCoverAvailable] = useState(false);
+  const [downloadingXCover, setDownloadingXCover] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -101,10 +105,46 @@ export function AnalyticsDashboard({ onBackHome }: AnalyticsDashboardProps) {
       .catch(() => {
         // Promo reel only exists in local AI Studio workspace
       });
+    fetch(PROMO_X_COVER_URL, { method: 'HEAD' })
+      .then((res) => {
+        if (active && res.ok) {
+          setXCoverAvailable(true);
+        }
+      })
+      .catch(() => {
+        // X cover only exists in local AI Studio workspace
+      });
     return () => {
       active = false;
     };
   }, []);
+
+  const handleDownloadXCover = async () => {
+    if (downloadingXCover) return;
+    setDownloadingXCover(true);
+    try {
+      const response = await fetch(PROMO_X_COVER_URL);
+      if (!response.ok) throw new Error('Download failed');
+      const blob = await response.blob();
+      const blobUrl = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = blobUrl;
+      link.download = 'dontara-x-cover.jpg';
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(blobUrl), 4000);
+    } catch {
+      const fallback = document.createElement('a');
+      fallback.href = `${PROMO_X_COVER_URL}?download=1`;
+      fallback.download = 'dontara-x-cover.jpg';
+      document.body.appendChild(fallback);
+      fallback.click();
+      fallback.remove();
+    } finally {
+      setDownloadingXCover(false);
+    }
+  };
 
   const handleDownloadReel = async () => {
     if (downloadingReel) return;
@@ -382,6 +422,36 @@ export function AnalyticsDashboard({ onBackHome }: AnalyticsDashboardProps) {
           <p className="text-xs text-[#FDE68A]/75">Private owner dashboard</p>
         </div>
       </div>
+
+      {xCoverAvailable && (
+        <section className="mt-4 rounded-2xl border border-[#F59E0B]/40 bg-[#1E1B4B] p-4 shadow-lg">
+          <div className="flex items-center gap-2">
+            <ImageIcon className="h-4 w-4 text-[#F59E0B]" aria-hidden="true" />
+            <h2 className="text-sm font-bold text-[#FFFBEB]">X Cover Banner (1500×500)</h2>
+          </div>
+          <p className="mt-1 text-xs text-[#FDE68A]/80">
+            Exact 3:1 X header · Bottom-left clear for your circular profile avatar
+          </p>
+
+          <div className="mt-3 overflow-hidden rounded-xl border border-[#F59E0B]/45 bg-[#090720] shadow-xl">
+            <img
+              src={PROMO_X_COVER_URL}
+              alt="దొంతర X Cover Banner"
+              className="aspect-[3/1] w-full object-cover"
+            />
+          </div>
+
+          <button
+            type="button"
+            onClick={handleDownloadXCover}
+            disabled={downloadingXCover}
+            className="mt-3 flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-[#F59E0B] px-4 py-2.5 text-xs font-bold text-[#1E1B4B] shadow-md hover:bg-[#F59E0B]/90 disabled:opacity-60"
+          >
+            <Download className="h-4 w-4" aria-hidden="true" />
+            <span>{downloadingXCover ? 'Preparing JPG…' : 'Download Cover (.jpg)'}</span>
+          </button>
+        </section>
+      )}
 
       {promoReelAvailable && (
         <section className="mt-4 rounded-2xl border border-[#F59E0B]/40 bg-[#1E1B4B] p-4 shadow-lg">

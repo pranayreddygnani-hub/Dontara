@@ -811,7 +811,7 @@ export function ChapterSvgScenes({ sceneId }: { sceneId: IllustrationSceneId }) 
         <svg viewBox="0 0 400 300" className="h-full w-full" role="img" aria-label={t('1955-56 మాంట్‌గోమరీ 381 నాళ్ళ బస్సు బహిష్కరణ')}>
           <rect width="400" height="300" fill="#121033" />
           <text x="200" y="30" textAnchor="middle" fill="#FDE68A" fontSize="11.5" fontWeight="700">
-            {t('1955–56 మాంట్‌గోమరీ బస్సు బహిష్కరణ · 381 రోజుల ఐక్యత')}
+            {t('1955–56 మాంట్‌గోమరీ బస్సు బహిష్కరణ · 381 నాళ్ళ ఐక్యత')}
           </text>
           {/* Empty Bus in Background */}
           <rect x="44" y="64" width="184" height="84" rx="10" fill="#334155" stroke="#94A3B8" strokeWidth="2.5" />
